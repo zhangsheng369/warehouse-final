@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>仓库系统</title>
+
+<style>
+
+body{
+  background:#0f172a;
+  color:white;
+  font-family:Arial;
+  padding:20px;
+}
+
+.panel{
+  background:#111827;
+  padding:20px;
+  border-radius:20px;
+  margin-bottom:20px;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  background:#1e293b;
+  color:white;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  background:#2563eb;
+  color:white;
+}
+
+.card{
+  background:#1e293b;
+  padding:15px;
+  border-radius:15px;
+  margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+
+<h2>新增库存</h2>
+
+<input id="model" placeholder="型号">
+<input id="name" placeholder="名称">
+<input id="category" placeholder="分类">
+<input id="stock" placeholder="库存">
+<input id="min" placeholder="最低库存">
+
+<button onclick="addItem()">
+新增库存
+</button>
+
+</div>
+
+<div class="panel">
+
+<h2>库存列表</h2>
+
+<div id="list"></div>
+
+</div>
+
+<div class="panel">
+
+<h2>操作日志</h2>
+
+<div id="logs"></div>
+
+</div>
+
+<script>
+
+async function loadItems(){
+
+  const res = await fetch('/api/items');
+
+  const items = await res.json();
+
+  const list = document.getElementById('list');
+
+  list.innerHTML='';
+
+  items.forEach(i=>{
+
+    list.innerHTML += `
+      <div class="card">
+        <h3>${i.name}</h3>
+        <p>型号：${i.model}</p>
+        <p>分类：${i.category}</p>
+        <p>库存：${i.stock}</p>
+      </div>
+    `;
+
+  });
+
+}
+
+async function addItem(){
+
+  await fetch('/api/add',{
+
+    method:'POST',
+
+    headers:{
+      'Content-Type':'application/json'
+    },
+
+    body:JSON.stringify({
+
+      model:model.value,
+      name:name.value,
+      category:category.value,
+      stock:Number(stock.value),
+      min:Number(min.value)
+
+    })
+
+  });
+
+  alert('新增成功');
+
+  loadItems();
+  loadLogs();
+
+}
+
+async function loadLogs(){
+
+  const res = await fetch('/api/logs');
+
+  const logs = await res.json();
+
+  const div = document.getElementById('logs');
+
+  div.innerHTML='';
+
+  logs.reverse().forEach(l=>{
+
+    div.innerHTML += `
+      <div class="card">
+        <p>${l.time}</p>
+        <p>${l.action}</p>
+        <p>${l.model}</p>
+      </div>
+    `;
+
+  });
+
+}
+
+loadItems();
+loadLogs();
+
+</script>
+
+</body>
+</html>
